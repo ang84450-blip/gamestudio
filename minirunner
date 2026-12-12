@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Runner</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #172033;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.game {
+  width: 95%;
+  max-width: 850px;
+  text-align: center;
+}
+h1 { color: white; }
+canvas {
+  width: 100%;
+  background: #8edcff;
+  border: 5px solid white;
+  border-radius: 15px;
+}
+p { color: white; }
+button {
+  padding: 12px 25px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffca28;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>🏃 MINI RUNNER</h1>
+  <canvas id="game" width="800" height="400"></canvas>
+  <p>SPACE / ↑ / CHẠM MÀN HÌNH để nhảy</p>
+  <button onclick="restart()">CHƠI LẠI</button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player, obstacles, coins, score, money;
+let speed, frame, over, started;
+
+function restart() {
+  player = {x: 100, y: 290, w: 40, h: 55, vy: 0};
+  obstacles = [];
+  coins = [];
+  score = 0;
+  money = 0;
+  speed = 5;
+  frame = 0;
+  over = false;
+  started = true;
+}
+
+restart();
+started = false;
+
+function jump() {
+  if (!started) {
+    started = true;
+    return;
+  }
+  if (over) {
+    restart();
+    return;
+  }
+  if (player.y >= 289) {
+    player.vy = -14;
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowUp") {
+    e.preventDefault();
+    jump();
+  }
+});
+
+canvas.addEventListener("pointerdown", jump);
+
+function drawPlayer() {
+  // Than nhan vat
+  ctx.fillStyle = "#1765db";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // Mat
+  ctx.fillStyle = "white";
+  ctx.fillRect(player.x + 25, player.y + 10, 8, 8);
+
+  // Chan
+  ctx.fillStyle = "#17345c";
+  ctx.fillRect(player.x + 4, player.y + 48, 12, 12);
+  ctx.fillRect(player.x + 25, player.y + 48, 12, 12);
+}
+
+function drawBackground() {
+  ctx.fillStyle = "#8edcff";
+  ctx.fillRect(0, 0, 800, 400);
+
+  // Mat troi
+  ctx.fillStyle = "#ffdc56";
+  ctx.beginPath();
+  ctx.arc(680, 75, 35, 0, Math.PI * 2);
+  ctx.fill();
+
+  // May
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(160, 80, 22, 0, Math.PI * 2);
+  ctx.arc(190, 75, 28, 0, Math.PI * 2);
+  ctx.arc(220, 85, 20, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mat dat
+  ctx.fillStyle = "#50b85b";
+  ctx.fillRect(0, 345, 800, 55);
+
+  ctx.fillStyle = "#267a3a";
+  ctx.fillRect(0, 345, 800, 6);
+}
+
+function drawText() {
+  ctx.fillStyle = "#172033";
+  ctx.font = "bold 22px Arial";
+  ctx.fillText("DIEM: " + score, 20, 35);
+  ctx.fillText("🪙 XU: " + money, 20, 68);
+}
+
+function update() {
+  if (!started || over) return;
+
+  frame++;
+  score++;
+
+  speed = 5 + Math.floor(score / 500);
+
+  // Vat ly nhay
+  player.vy += 0.7;
+  player.y += player.vy;
+
+  if (player.y > 290) {
+    player.y = 290;
+    player.vy = 0;
+  }
+
+  // Tao chuong ngai vat
+  if (frame % 95 === 0) {
+    obstacles.push({
+      x: 820,
+      y: 305,
+      w: 35,
+      h: 40
+    });
+  }
+
+  // Tao xu
+  if (frame % 75 === 0) {
+    coins.push({
+      x: 820,
+      y: 230 + Math.random() * 65
+    });
+  }
+
+  obstacles.forEach(o => o.x -= speed);
+  coins.forEach(c => c.x -= speed);
+
+  obstacles = obstacles.filter(o => o.x > -50);
+  coins = coins.filter(c => c.x > -30);
+
+  // Kiem tra va cham
+  for (let o of obstacles) {
+    if (
+      player.x + player.w - 7 > o.x &&
+      player.x + 7 < o.x + o.w &&
+      player.y + player.h - 5 > o.y
+    ) {
+      over = true;
+    }
+  }
+
+  // Nhat xu
+  coins = coins.filter(c => {
+    const dx = player.x + 20 - c.x;
+    const dy = player.y + 25 - c.y;
+
+    if (Math.hypot(dx, dy) < 30) {
+      money++;
+      return false;
+    }
+    return true;
+  });
+}
+
+function draw() {
+  drawBackground();
+
+  // Chuong ngai vat
+  obstacles.forEach(o => {
+    ctx.fillStyle = "#d74747";
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.fillStyle = "#a92d2d";
+    ctx.fillRect(o.x + 5, o.y + 5, 8, 8);
+  });
+
+  // Xu
+  coins.forEach(c => {
+    ctx.fillStyle = "#ffca28";
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#bd8500";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  });
+
+  drawPlayer();
+  drawText();
+
+  if (!started || over) {
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(0, 0, 800, 400);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "bold 38px Arial";
+
+    ctx.fillText(
+      over ? "GAME OVER!" : "MINI RUNNER",
+      400, 170
+    );
+
+    ctx.font = "22px Arial";
+    ctx.fillText(
+      over ? "Diem: " + score + " | Xu: " + money
+           : "Nhan SPACE de bat dau",
+      400, 220
+    );
+
+    ctx.font = "17px Arial";
+    ctx.fillText(
+      over ? "Nhan SPACE de choi lai" : "Nhay qua chuong ngai vat!",
+      400, 260
+    );
+    ctx.textAlign = "left";
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
