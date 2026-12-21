@@ -1,1 +1,412 @@
-<h1>Mini Runner GameStudio</h1>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Runner - GameStudio</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #172033;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    color: #ffca28;
+    margin: 20px 0 10px;
+}
+
+.game {
+    width: 95%;
+    max-width: 850px;
+    margin: auto;
+}
+
+canvas {
+    width: 100%;
+    background: #8edcff;
+    border: 5px solid white;
+    border-radius: 15px;
+    display: block;
+    touch-action: manipulation;
+}
+
+button {
+    background: #ffca28;
+    color: #172033;
+    border: none;
+    padding: 14px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 15px;
+}
+
+button:hover {
+    background: #ffe082;
+}
+
+p {
+    color: #dce5f5;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🏃 MINI RUNNER</h1>
+<p>Nhấn SPACE, phím ↑ hoặc chạm màn hình để nhảy!</p>
+
+<div class="game">
+
+<canvas id="game" width="850" height="400"></canvas>
+
+<button id="startBtn" onclick="startGame()">CHƠI NGAY</button>
+
+<p>💰 Xu: <span id="coins">0</span>
+ | ⭐ Điểm: <span id="score">0</span></p>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const ground = 330;
+
+let player;
+let obstacles;
+let coins;
+let score;
+let coinCount;
+let speed;
+let gravity;
+let running;
+let gameOver;
+let frame;
+let animationId;
+
+function resetGame() {
+
+    player = {
+        x: 100,
+        y: ground - 50,
+        w: 40,
+        h: 50,
+        vy: 0,
+        jumping: false
+    };
+
+    obstacles = [];
+    coins = [];
+
+    score = 0;
+    coinCount = 0;
+    speed = 5;
+    gravity = 0.7;
+
+    running = true;
+    gameOver = false;
+    frame = 0;
+
+    document.getElementById("score").textContent = 0;
+    document.getElementById("coins").textContent = 0;
+
+}
+
+function startGame() {
+
+    cancelAnimationFrame(animationId);
+
+    resetGame();
+
+    document.getElementById("startBtn").textContent = "CHƠI LẠI";
+
+    loop();
+
+}
+
+function jump() {
+
+    if (!running) {
+        if (gameOver) startGame();
+        return;
+    }
+
+    if (!player.jumping) {
+
+        player.vy = -15;
+        player.jumping = true;
+
+    }
+
+}
+
+document.addEventListener("keydown", function(e) {
+
+    if (e.code === "Space" || e.code === "ArrowUp") {
+
+        e.preventDefault();
+        jump();
+
+    }
+
+});
+
+canvas.addEventListener("touchstart", function(e) {
+
+    e.preventDefault();
+    jump();
+
+}, { passive: false });
+
+canvas.addEventListener("click", jump);
+
+function drawBackground() {
+
+    ctx.fillStyle = "#8edcff";
+    ctx.fillRect(0, 0, 850, 400);
+
+    // Mặt trời
+    ctx.fillStyle = "#ffdf5d";
+    ctx.beginPath();
+    ctx.arc(720, 70, 40, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mây
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+    ctx.arc(180, 80, 25, 0, Math.PI * 2);
+    ctx.arc(210, 70, 35, 0, Math.PI * 2);
+    ctx.arc(245, 80, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Đất
+    ctx.fillStyle = "#52b94c";
+    ctx.fillRect(0, ground, 850, 70);
+
+    ctx.fillStyle = "#308a30";
+    ctx.fillRect(0, ground + 10, 850, 60);
+
+}
+
+function drawPlayer() {
+
+    // Thân nhân vật
+    ctx.fillStyle = "#ff5733";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    // Mắt
+    ctx.fillStyle = "white";
+    ctx.fillRect(player.x + 25, player.y + 10, 10, 10);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(player.x + 30, player.y + 13, 5, 5);
+
+    // Chân
+    ctx.fillStyle = "#263238";
+    ctx.fillRect(player.x + 5, player.y + 40, 10, 10);
+    ctx.fillRect(player.x + 25, player.y + 40, 10, 10);
+
+}
+
+function spawnObstacle() {
+
+    obstacles.push({
+        x: 850,
+        y: ground - 40,
+        w: 35,
+        h: 40
+    });
+
+}
+
+function spawnCoin() {
+
+    coins.push({
+        x: 850,
+        y: ground - 100 - Math.random() * 50,
+        r: 12
+    });
+
+}
+
+function collision(a, b) {
+
+    return a.x < b.x + b.w &&
+           a.x + a.w > b.x &&
+           a.y < b.y + b.h &&
+           a.y + a.h > b.y;
+
+}
+
+function endGame() {
+
+    running = false;
+    gameOver = true;
+
+    let best = Number(localStorage.getItem("miniRunnerBest") || 0);
+
+    if (score > best) {
+        best = score;
+        localStorage.setItem("miniRunnerBest", best);
+    }
+
+    drawBackground();
+    drawPlayer();
+
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillRect(0, 0, 850, 400);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 45px Arial";
+    ctx.fillText("GAME OVER", 425, 170);
+
+    ctx.font = "25px Arial";
+    ctx.fillText("Điểm: " + score, 425, 220);
+
+    ctx.fillText("Kỷ lục: " + best, 425, 260);
+
+    ctx.font = "20px Arial";
+    ctx.fillText("Nhấn CHƠI LẠI để tiếp tục", 425, 310);
+
+}
+
+function loop() {
+
+    if (!running) return;
+
+    animationId = requestAnimationFrame(loop);
+
+    frame++;
+
+    drawBackground();
+
+    // Vật lý nhân vật
+    player.vy += gravity;
+    player.y += player.vy;
+
+    if (player.y >= ground - player.h) {
+
+        player.y = ground - player.h;
+        player.vy = 0;
+        player.jumping = false;
+
+    }
+
+    // Sinh chướng ngại vật
+    if (frame % 90 === 0) {
+        spawnObstacle();
+    }
+
+    // Sinh xu
+    if (frame % 110 === 0) {
+        spawnCoin();
+    }
+
+    // Tăng độ khó
+    speed = Math.min(12, 5 + score / 500);
+
+    // Xử lý chướng ngại vật
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+
+        let o = obstacles[i];
+
+        o.x -= speed;
+
+        ctx.fillStyle = "#7b3518";
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+
+        ctx.fillStyle = "#b65b28";
+        ctx.fillRect(o.x + 5, o.y + 5, o.w - 10, 10);
+
+        if (collision(player, o)) {
+
+            endGame();
+            return;
+
+        }
+
+        if (o.x + o.w < 0) {
+            obstacles.splice(i, 1);
+        }
+
+    }
+
+    // Xử lý xu
+    for (let i = coins.length - 1; i >= 0; i--) {
+
+        let c = coins[i];
+
+        c.x -= speed;
+
+        ctx.fillStyle = "#ffca28";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#fff176";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        if (
+            player.x < c.x + c.r &&
+            player.x + player.w > c.x - c.r &&
+            player.y < c.y + c.r &&
+            player.y + player.h > c.y - c.r
+        ) {
+
+            coinCount++;
+            coins.splice(i, 1);
+
+            document.getElementById("coins").textContent = coinCount;
+
+        }
+
+        if (c.x < 0) {
+            coins.splice(i, 1);
+        }
+
+    }
+
+    score++;
+
+    document.getElementById("score").textContent = score;
+
+    drawPlayer();
+
+}
+
+resetGame();
+
+running = false;
+
+drawBackground();
+drawPlayer();
+
+ctx.fillStyle = "#172033";
+ctx.textAlign = "center";
+ctx.font = "bold 30px Arial";
+ctx.fillText("MINI RUNNER", 425, 180);
+
+ctx.font = "20px Arial";
+ctx.fillText("Nhấn CHƠI NGAY để bắt đầu!", 425, 225);
+
+</script>
+
+</body>
+</html>
