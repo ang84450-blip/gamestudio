@@ -1,63 +1,505 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GameStudio - Chơi game miễn phí</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      text-align: center;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GameStudio - Chơi Game Miễn Phí</title>
+
+<meta name="description" content="GameStudio - Khám phá và chơi những trò chơi trực tuyến miễn phí ngay trên trình duyệt.">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #202438;
+}
+
+/* HEADER */
+
+header {
+    background: white;
+    padding: 16px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 2px 10px #00000008;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    color: #6c42e8;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #ff6b35;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #555;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #6c42e8;
+}
+
+.search {
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    width: 220px;
+    outline: none;
+}
+
+/* HERO */
+
+.hero {
+    margin: 30px auto;
+    width: 90%;
+    max-width: 1200px;
+    padding: 55px 45px;
+    background: linear-gradient(135deg, #7047e8, #a15aff);
+    color: white;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+    color: #eee5ff;
+}
+
+.hero-art {
+    font-size: 120px;
+    text-align: center;
+    min-width: 200px;
+    transform: rotate(-8deg);
+}
+
+.play-button {
+    display: inline-block;
+    background: #ffca28;
+    color: #202438;
+    text-decoration: none;
+    padding: 16px 30px;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 900;
+    transition: 0.2s;
+}
+
+.play-button:hover {
+    transform: scale(1.05);
+    background: #ffe16b;
+}
+
+/* MAIN */
+
+main {
+    max-width: 1200px;
+    width: 90%;
+    margin: 40px auto;
+}
+
+.section-title {
+    font-size: 28px;
+    margin-bottom: 25px;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.game-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px #00000008;
+    transition: 0.2s;
+}
+
+.game-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px #00000015;
+}
+
+.game-image {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 85px;
+}
+
+.runner-art {
+    background: linear-gradient(#8edcff, #c4f2ff);
+}
+
+.coming-art {
+    background: linear-gradient(#ffd6a5, #ffb4c8);
+}
+
+.game-info {
+    padding: 22px;
+}
+
+.game-info h3 {
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.game-info p {
+    color: #777;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.card-button {
+    display: block;
+    background: #7047e8;
+    color: white;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.card-button:hover {
+    background: #5935c7;
+}
+
+.disabled-button {
+    display: block;
+    background: #eee;
+    color: #888;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+/* ABOUT */
+
+.about {
+    margin-top: 60px;
+    background: white;
+    border-radius: 20px;
+    padding: 35px;
+    line-height: 1.8;
+}
+
+.about h2 {
+    margin-bottom: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #202438;
+    color: #bbb;
+    text-align: center;
+    padding: 35px 20px;
+    margin-top: 60px;
+}
+
+footer strong {
+    color: white;
+}
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+
     header {
-      padding: 25px;
-      background: #18243a;
-      font-size: 30px;
-      font-weight: bold;
-      color: #42d9ff;
+        flex-wrap: wrap;
     }
-    main { padding: 60px 20px; }
-    h1 { font-size: 38px; }
-    p { color: #bdc9dc; }
-    .game {
-      display: inline-block;
-      margin-top: 25px;
-      padding: 25px 45px;
-      background: #263c5c;
-      border-radius: 15px;
+
+    nav {
+        display: none;
     }
-  </style>
+
+    .search {
+        width: 100%;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 25px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero-art {
+        font-size: 90px;
+    }
+
+    .games {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .game-image {
+        height: 150px;
+        font-size: 65px;
+    }
+
+    .game-info {
+        padding: 15px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .games {
+        grid-template-columns: 1fr;
+    }
+
+    .game-image {
+        height: 190px;
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+}
+
+</style>
 </head>
+
 <body>
-  <header>🎮 GameStudio</header>
-  <main>
-    <h1>Thế giới trò chơi của bạn!</h1>
-    <p>Khám phá và chơi những trò chơi miễn phí.</p>
-    <div class="game">
-      <h2>Game sắp ra mắt</h2>
-      <p>Chúng tôi đang chuẩn bị những trò chơi đầu tiên!</p>
+
+<!-- HEADER -->
+
+<header>
+
+    <a href="/" class="logo">
+        🎮 Game<span>Studio</span>
+    </a>
+
+    <nav>
+        <a href="/">Trang chủ</a>
+        <a href="#games">Trò chơi</a>
+        <a href="#about">Giới thiệu</a>
+    </nav>
+
+    <input
+        type="text"
+        class="search"
+        id="search"
+        placeholder="🔍 Tìm game..."
+    >
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div>
+
+        <h1>Thế giới game<br>
+        bắt đầu từ đây!</h1>
+
+        <p>
+            Khám phá những trò chơi thú vị.<br>
+            Chơi miễn phí ngay trên trình duyệt.
+        </p>
+
+        <a href="#games" class="play-button">
+            KHÁM PHÁ GAME 🎮
+        </a>
+
     </div>
-  </main>
 
+    <div class="hero-art">
+        🕹️
+    </div>
 
-<div class="game">
-    <h2>🏃 Mini Runner</h2>
-    <p>Chạy, nhảy và né chướng ngại vật!</p>
-    <a href="/games/mini-runner/" style="
-        display: inline-block;
-        background: #ffca28;
-        color: #172033;
-        padding: 15px 35px;
-        border-radius: 12px;
-        text-decoration: none;
-        font-size: 20px;
-        font-weight: bold;
-    ">🎮 CHƠI NGAY</a>
-</div>
+</section>
 
+<!-- GAMES -->
+
+<main>
+
+    <h2 class="section-title" id="games">
+        🔥 Trò chơi nổi bật
+    </h2>
+
+    <div class="games" id="gameList">
+
+        <!-- MINI RUNNER -->
+
+        <div class="game-card" data-name="mini runner chạy nhảy">
+
+            <div class="game-image runner-art">
+                🏃💨
+            </div>
+
+            <div class="game-info">
+
+                <h3>Mini Runner</h3>
+
+                <p>
+                    Chạy thật nhanh, nhảy qua chướng ngại vật
+                    và thu thập xu!
+                </p>
+
+                <a
+                    href="/games/mini-runner/"
+                    class="card-button"
+                >
+                    ▶ CHƠI NGAY
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- GAME SAP RA MAT -->
+
+        <div class="game-card" data-name="game mới sắp ra mắt">
+
+            <div class="game-image coming-art">
+                🎯
+            </div>
+
+            <div class="game-info">
+
+                <h3>Game mới</h3>
+
+                <p>
+                    Những trò chơi thú vị khác sẽ được
+                    bổ sung trong tương lai.
+                </p>
+
+                <span class="disabled-button">
+                    🚧 Sắp ra mắt
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="game-card" data-name="game mới sắp ra mắt">
+
+            <div class="game-image coming-art">
+                🧩
+            </div>
+
+            <div class="game-info">
+
+                <h3>Game mới</h3>
+
+                <p>
+                    Khám phá thêm nhiều trò chơi
+                    hấp dẫn trong tương lai.
+                </p>
+
+                <span class="disabled-button">
+                    🚧 Sắp ra mắt
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ABOUT -->
+
+    <section class="about" id="about">
+
+        <h2>🎮 Chào mừng đến với GameStudio!</h2>
+
+        <p>
+            GameStudio là website trò chơi trực tuyến,
+            nơi bạn có thể khám phá những trò chơi thú vị
+            và giải trí ngay trên trình duyệt.
+        </p>
+
+        <p>
+            Không cần cài đặt. Không cần tải game.
+            Chỉ cần chọn trò chơi và bắt đầu!
+        </p>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <strong>🎮 GameStudio</strong>
+
+    <p>Website trò chơi trực tuyến miễn phí</p>
+
+    <p>© 2026 GameStudio</p>
+
+</footer>
+
+<!-- SEARCH -->
+
+<script>
+
+const search = document.getElementById("search");
+const cards = document.querySelectorAll(".game-card");
+
+search.addEventListener("input", function() {
+
+    const keyword = search.value.toLowerCase();
+
+    cards.forEach(function(card) {
+
+        const name = card.dataset.name.toLowerCase();
+
+        card.style.display =
+            name.includes(keyword) ? "" : "none";
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>
